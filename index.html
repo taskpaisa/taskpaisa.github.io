@@ -1,110 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
+<html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TaskPaisa</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#f4f7fb;color:#172033;padding-bottom:80px}
-header{background:#16a34a;color:#fff;padding:20px;text-align:center}
-header h1{font-size:32px}
-.page{display:none;padding:20px;max-width:700px;margin:auto}
-.page.active{display:block}
-.hero{background:#fff;padding:30px 20px;border-radius:18px;text-align:center;margin-bottom:18px}
-.hero h2{font-size:28px;margin-bottom:10px}
-.hero p{color:#666;line-height:1.6}
-.balance{background:#16a34a;color:#fff;padding:25px;border-radius:18px;text-align:center;margin-bottom:18px}
-.balance b{font-size:38px}
-.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 12px #0001}
-.card p{color:#666;margin-top:5px}
-.price{color:#16a34a;font-weight:bold;font-size:20px}
-button{background:#16a34a;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold;cursor:pointer}
-button:disabled{background:#999}
-input{width:100%;padding:14px;margin:10px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;box-shadow:0 -3px 15px #0002}
-.nav div{text-align:center;font-size:13px;cursor:pointer}
-.nav span{display:block;font-size:24px}
-</style>
-</head>
-<body>
-<header><h1>💰 TaskPaisa</h1><p>Chhota task karo, paisa kamao</p></header>
+header{background:#16a34a;color:#fff;padding:22px}
+header h1{font-size:32px}.wrap{padding:18px;max-width:700px;margin:auto}
+.card{background:#fff;padding:20px;border-radius:18px;margin:14px 0;box-shadow:0 2px 10px #0001}
+.balance{background:#16a34a;color:#fff}.balance b{font-size:40px}
+button{background:#16a34a;color:#fff;border:0;padding:13px 18px;border-radius:12px;font-size:16px;margin-top:12px;width:100%}
+button:disabled{background:#aaa}input{width:100%;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px}
+p{color:#666;margin-top:6px;line-height:1.5}.balance p{color:#eafff1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:14px;border-top:1px solid #ddd}
+nav span{cursor:pointer;font-weight:bold}.page{display:none}.page.on{display:block}
+</style></head><body>
+<header><h1>TaskPaisa</h1><p style="color:#eafff1">Complete tasks, earn coins</p></header>
+<div class="wrap">
+<div id="login" class="card"><h2>Welcome</h2><p>Login with Google to save your balance.</p>
+<button onclick="login()">Login with Google</button></div>
 
-<div id="home" class="page active">
-<div class="hero"><h2>Ghar baithe earning shuru karo</h2><p>Roz simple tasks complete karo aur paisa kamao. Koi investment nahi.</p></div>
-<div class="balance">Mera Balance<br><b>₹<span class="bal">0</span></b></div>
-<h2 style="margin-bottom:15px">Aaj Ke Tasks</h2>
-<div id="homeTasks"></div>
-</div>
+<div id="app" style="display:none">
+<section id="home" class="page on">
+<div class="card balance"><p>Your Balance</p><b id="bal">0</b> coins<p id="name"></p></div>
+<div class="card"><h3>Daily Bonus</h3><p>Get 10 coins every day.</p>
+<button id="bonusBtn" onclick="bonus()">Claim 10 Coins</button></div>
+<div class="card"><h3>Refer and Earn</h3><p>Share your link with friends.</p>
+<input id="ref" readonly><button onclick="copyRef()">Copy Link</button></div>
+</section>
 
-<div id="tasks" class="page">
-<h2 style="margin-bottom:15px">Sabhi Tasks</h2>
-<div id="allTasks"></div>
-</div>
+<section id="tasks" class="page"><h2>Tasks</h2><div id="taskList"></div></section>
 
-<div id="wallet" class="page">
-<div class="balance">Wallet Balance<br><b>₹<span class="bal">0</span></b></div>
-<div class="hero"><h2>Paisa Nikalo</h2><p>Minimum ₹100 hone par UPI par paisa milega.</p>
-<input id="upi" placeholder="Apna UPI ID likho">
-<button onclick="withdraw()">Withdraw Karo</button></div>
-</div>
+<section id="wallet" class="page"><h2>Wallet</h2>
+<div class="card"><h3>Withdraw</h3><p>Minimum 1000 coins. Enter your UPI ID.</p>
+<input id="upi" placeholder="yourname@upi"><input id="amt" type="number" placeholder="Coins">
+<button onclick="withdraw()">Request Withdraw</button></div>
+<div class="card"><h3>History</h3><div id="hist"></div></div></section>
 
-<div id="profile" class="page">
-<div class="hero"><h2>👤 Meri Profile</h2><p id="userName">Guest User</p>
-<input id="name" placeholder="Apna naam likho">
-<button onclick="saveName()">Save Karo</button></div>
-</div>
+<section id="profile" class="page"><h2>Profile</h2>
+<div class="card"><p id="email"></p><button onclick="logout()">Logout</button></div>
+<div class="card"><h3>Rules</h3><p>One account per person. Fake tasks or multiple accounts will be blocked. Withdraw requests are checked manually.</p></div>
+</section>
+</div></div>
 
-<div class="nav">
-<div onclick="showPage('home')"><span>🏠</span>Home</div>
-<div onclick="showPage('tasks')"><span>📋</span>Tasks</div>
-<div onclick="showPage('wallet')"><span>👛</span>Wallet</div>
-<div onclick="showPage('profile')"><span>👤</span>Profile</div>
-</div>
+<nav id="nav" style="display:none">
+<span onclick="show('home')">Home</span><span onclick="show('tasks')">Tasks</span>
+<span onclick="show('wallet')">Wallet</span><span onclick="show('profile')">Profile</span></nav>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-let balance=Number(localStorage.getItem('balance')||0);
-let done=JSON.parse(localStorage.getItem('done')||'[]');
-let tasks=[
-{id:1,icon:'📱',title:'App Install Karo',desc:'App download karke register karo',price:30},
-{id:2,icon:'🎥',title:'Video Dekho',desc:'2 minute ka video dekho',price:10},
-{id:3,icon:'📝',title:'Survey Bharo',desc:'Simple sawalon ke jawab do',price:50},
-{id:4,icon:'👥',title:'Dost Ko Invite Karo',desc:'Har dost par bonus pao',price:20},
-{id:5,icon:'🎮',title:'Game Khelo',desc:'5 minute game khelo',price:25}
-];
-function showPage(id){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-window.scrollTo(0,0);
-}
+firebase.initializeApp({apiKey:"AIzaSyAimLOvtTsVfL6En8-RL0uLjODM2jpuvTc",authDomain:"taskpaisa-922b0.firebaseapp.com",projectId:"taskpaisa-922b0",storageBucket:"taskpaisa-922b0.firebasestorage.app",messagingSenderId:"708506833477",appId:"1:708506833477:web:833a38f17aab895d27092c"});
+const auth=firebase.auth(),db=firebase.firestore();let user,data,refDoc;
+const tasks=[["Visit our page",20],["Share app with a friend",30],["Complete today survey",50],["Watch and learn",40]];
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function login(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message))}
+function logout(){auth.signOut()}
+auth.onAuthStateChanged(async u=>{
+ if(!u){loginDiv(true);return} user=u;refDoc=db.collection('users').doc(u.uid);
+ let s=await refDoc.get();
+ if(!s.exists){data={name:u.displayName,email:u.email,balance:0,done:{},bonus:'',history:[]};await refDoc.set(data)}
+ else data=s.data();
+ loginDiv(false);render();
+});
+function loginDiv(x){document.getElementById('login').style.display=x?'block':'none';
+document.getElementById('app').style.display=x?'none':'block';
+document.getElementById('nav').style.display=x?'none':'flex'}
+async function save(){await refDoc.set(data);render()}
+function today(){return new Date().toISOString().slice(0,10)}
 function render(){
-document.querySelectorAll('.bal').forEach(e=>e.innerText=balance);
-let html=tasks.map(t=>`
-<div class="card"><div><h3>${t.icon} ${t.title}</h3><p>${t.desc}</p><p class="price">₹${t.price}</p></div>
-<button ${done.includes(t.id)?'disabled':''} onclick="completeTask(${t.id})">${done.includes(t.id)?'Ho Gaya ✓':'Shuru Karo'}</button></div>`).join('');
-document.getElementById('homeTasks').innerHTML=html;
-document.getElementById('allTasks').innerHTML=html;
+ bal.textContent=data.balance;name.textContent=data.name||'';email.textContent=data.email||'';
+ ref.value=location.origin+location.pathname+'?ref='+user.uid;
+ bonusBtn.disabled=data.bonus===today();bonusBtn.textContent=data.bonus===today()?'Claimed Today':'Claim 10 Coins';
+ taskList.innerHTML=tasks.map((t,i)=>{let d=data.done[today()+'_'+i];
+ return `<div class="card"><h3>${t[0]}</h3><p>Reward: ${t[1]} coins</p>
+ <button ${d?'disabled':''} onclick="doTask(${i})">${d?'Completed':'Complete Task'}</button></div>`}).join('');
+ hist.innerHTML=(data.history||[]).slice().reverse().map(h=>`<p>${h}</p>`).join('')||'<p>No history yet.</p>';
 }
-function completeTask(id){
-let t=tasks.find(x=>x.id==id);
-balance+=t.price;done.push(id);
-localStorage.setItem('balance',balance);
-localStorage.setItem('done',JSON.stringify(done));
-alert('Badhaai ho! ₹'+t.price+' mil gaya 🎉');
-render();
-}
-function withdraw(){
-if(balance<100){alert('Pehle ₹100 pura karo. Abhi balance ₹'+balance+' hai.');return;}
-if(!document.getElementById('upi').value){alert('UPI ID likho');return;}
-alert('Withdraw request mil gayi ✓');
-}
-function saveName(){
-let n=document.getElementById('name').value;
-if(n){document.getElementById('userName').innerText=n;localStorage.setItem('name',n);alert('Naam save ho gaya ✓');}
-}
-let savedName=localStorage.getItem('name');
-if(savedName)document.getElementById('userName').innerText=savedName;
-render();
-</script>
-</body>
-</html>
+async function bonus(){if(data.bonus===today())return;data.bonus=today();data.balance+=10;
+data.history.push(today()+' Daily bonus +10');await save();alert('10 coins added')}
+async function doTask(i){let k=today()+'_'+i;if(data.done[k])return;data.done[k]=true;
+data.balance+=tasks[i][1];data.history.push(today()+' '+tasks[i][0]+' +'+tasks[i][1]);await save();alert('Task completed')}
+function copyRef(){ref.select();document.execCommand('copy');alert('Link copied')}
+async function withdraw(){let a=+amt.value,u=upi.value.trim();
+ if(!u||a<1000)return alert('Enter UPI and minimum 1000 coins');
+ if(a>data.balance)return alert('Not enough balance');
+ data.balance-=a;data.history.push(today()+' Withdraw request '+a+' coins to '+u);
+ await db.collection('withdrawals').add({uid:user.uid,email:user.email,upi:u,amount:a,status:'pending',date:today()});
+ await save();alert('Withdraw request sent')}
+</script></body></html>
