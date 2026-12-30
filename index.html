@@ -1,57 +1,110 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TaskPaisa - Earn Money Online</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskPaisa</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f4f7fb;color:#172033}
-header{background:#16a34a;color:white;padding:18px;text-align:center}
-header h1{font-size:34px}
-header p{margin-top:5px}
-.hero{padding:45px 20px;text-align:center;background:white}
-.hero h2{font-size:32px;margin-bottom:12px}
-.hero p{color:#555;line-height:1.6}
-.btn{display:inline-block;margin-top:22px;background:#16a34a;color:white;padding:14px 28px;border-radius:30px;text-decoration:none;font-weight:bold}
-.tasks{padding:30px 18px;max-width:900px;margin:auto}
-.tasks h2{text-align:center;margin-bottom:20px}
-.card{background:white;padding:20px;border-radius:16px;margin-bottom:15px;box-shadow:0 3px 12px #0001;display:flex;justify-content:space-between;align-items:center}
+body{background:#f4f7fb;color:#172033;padding-bottom:80px}
+header{background:#16a34a;color:#fff;padding:20px;text-align:center}
+header h1{font-size:32px}
+.page{display:none;padding:20px;max-width:700px;margin:auto}
+.page.active{display:block}
+.hero{background:#fff;padding:30px 20px;border-radius:18px;text-align:center;margin-bottom:18px}
+.hero h2{font-size:28px;margin-bottom:10px}
+.hero p{color:#666;line-height:1.6}
+.balance{background:#16a34a;color:#fff;padding:25px;border-radius:18px;text-align:center;margin-bottom:18px}
+.balance b{font-size:38px}
+.card{background:#fff;padding:18px;border-radius:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 12px #0001}
 .card p{color:#666;margin-top:5px}
 .price{color:#16a34a;font-weight:bold;font-size:20px}
-.steps{background:white;padding:35px 20px;text-align:center}
-.steps div{margin:18px auto;max-width:500px;line-height:1.6}
-footer{background:#172033;color:white;text-align:center;padding:22px}
+button{background:#16a34a;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold;cursor:pointer}
+button:disabled{background:#999}
+input{width:100%;padding:14px;margin:10px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;box-shadow:0 -3px 15px #0002}
+.nav div{text-align:center;font-size:13px;cursor:pointer}
+.nav span{display:block;font-size:24px}
 </style>
 </head>
 <body>
-<header>
-<h1>💰 TaskPaisa</h1>
-<p>Chhota task karo, paisa kamao</p>
-</header>
+<header><h1>💰 TaskPaisa</h1><p>Chhota task karo, paisa kamao</p></header>
 
-<section class="hero">
-<h2>Ghar baithe online earning shuru karo</h2>
-<p>Roz simple tasks complete karo aur apne mobile se paisa kamao. Koi investment nahi.</p>
-<a class="btn" href="#">Abhi Shuru Karo</a>
-</section>
+<div id="home" class="page active">
+<div class="hero"><h2>Ghar baithe earning shuru karo</h2><p>Roz simple tasks complete karo aur paisa kamao. Koi investment nahi.</p></div>
+<div class="balance">Mera Balance<br><b>₹<span class="bal">0</span></b></div>
+<h2 style="margin-bottom:15px">Aaj Ke Tasks</h2>
+<div id="homeTasks"></div>
+</div>
 
-<section class="tasks">
-<h2>Aaj Ke Tasks</h2>
-<div class="card"><div><h3>📱 App Install Karo</h3><p>App download karke register karo</p></div><div class="price">₹30</div></div>
-<div class="card"><div><h3>🎥 Video Dekho</h3><p>2 minute ka video dekho</p></div><div class="price">₹10</div></div>
-<div class="card"><div><h3>📝 Survey Bharo</h3><p>Simple sawalon ke jawab do</p></div><div class="price">₹50</div></div>
-<div class="card"><div><h3>👥 Dost Ko Invite Karo</h3><p>Har dost par bonus pao</p></div><div class="price">₹20</div></div>
-</section>
+<div id="tasks" class="page">
+<h2 style="margin-bottom:15px">Sabhi Tasks</h2>
+<div id="allTasks"></div>
+</div>
 
-<section class="steps">
-<h2>Kaise Kaam Karta Hai?</h2>
-<div><b>1. Task Chuno</b><br>Apni pasand ka task select karo</div>
-<div><b>2. Task Complete Karo</b><br> diye gaye steps follow karo</div>
-<div><b>3. Paisa Pao</b><br>UPI par payment lo</div>
-</section>
+<div id="wallet" class="page">
+<div class="balance">Wallet Balance<br><b>₹<span class="bal">0</span></b></div>
+<div class="hero"><h2>Paisa Nikalo</h2><p>Minimum ₹100 hone par UPI par paisa milega.</p>
+<input id="upi" placeholder="Apna UPI ID likho">
+<button onclick="withdraw()">Withdraw Karo</button></div>
+</div>
 
-<footer>© 2026 TaskPaisa<br>Sabhi adhikar surakshit hain</footer>
+<div id="profile" class="page">
+<div class="hero"><h2>👤 Meri Profile</h2><p id="userName">Guest User</p>
+<input id="name" placeholder="Apna naam likho">
+<button onclick="saveName()">Save Karo</button></div>
+</div>
+
+<div class="nav">
+<div onclick="showPage('home')"><span>🏠</span>Home</div>
+<div onclick="showPage('tasks')"><span>📋</span>Tasks</div>
+<div onclick="showPage('wallet')"><span>👛</span>Wallet</div>
+<div onclick="showPage('profile')"><span>👤</span>Profile</div>
+</div>
+
+<script>
+let balance=Number(localStorage.getItem('balance')||0);
+let done=JSON.parse(localStorage.getItem('done')||'[]');
+let tasks=[
+{id:1,icon:'📱',title:'App Install Karo',desc:'App download karke register karo',price:30},
+{id:2,icon:'🎥',title:'Video Dekho',desc:'2 minute ka video dekho',price:10},
+{id:3,icon:'📝',title:'Survey Bharo',desc:'Simple sawalon ke jawab do',price:50},
+{id:4,icon:'👥',title:'Dost Ko Invite Karo',desc:'Har dost par bonus pao',price:20},
+{id:5,icon:'🎮',title:'Game Khelo',desc:'5 minute game khelo',price:25}
+];
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo(0,0);
+}
+function render(){
+document.querySelectorAll('.bal').forEach(e=>e.innerText=balance);
+let html=tasks.map(t=>`
+<div class="card"><div><h3>${t.icon} ${t.title}</h3><p>${t.desc}</p><p class="price">₹${t.price}</p></div>
+<button ${done.includes(t.id)?'disabled':''} onclick="completeTask(${t.id})">${done.includes(t.id)?'Ho Gaya ✓':'Shuru Karo'}</button></div>`).join('');
+document.getElementById('homeTasks').innerHTML=html;
+document.getElementById('allTasks').innerHTML=html;
+}
+function completeTask(id){
+let t=tasks.find(x=>x.id==id);
+balance+=t.price;done.push(id);
+localStorage.setItem('balance',balance);
+localStorage.setItem('done',JSON.stringify(done));
+alert('Badhaai ho! ₹'+t.price+' mil gaya 🎉');
+render();
+}
+function withdraw(){
+if(balance<100){alert('Pehle ₹100 pura karo. Abhi balance ₹'+balance+' hai.');return;}
+if(!document.getElementById('upi').value){alert('UPI ID likho');return;}
+alert('Withdraw request mil gayi ✓');
+}
+function saveName(){
+let n=document.getElementById('name').value;
+if(n){document.getElementById('userName').innerText=n;localStorage.setItem('name',n);alert('Naam save ho gaya ✓');}
+}
+let savedName=localStorage.getItem('name');
+if(savedName)document.getElementById('userName').innerText=savedName;
+render();
+</script>
 </body>
 </html>
