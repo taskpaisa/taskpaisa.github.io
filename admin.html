@@ -1,0 +1,49 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskPaisa Admin</title>
+<style>body{font-family:Arial;background:#f4f7fb;padding:18px;max-width:700px;margin:auto}
+.card{background:#fff;padding:18px;border-radius:16px;margin:14px 0}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+button{background:#16a34a;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;margin-top:8px}
+.del{background:#dc2626}.rej{background:#666}p{color:#555}</style></head><body>
+<h1>👑 TaskPaisa Admin</h1>
+<div id="login" class="card"><button onclick="login()">Login with Google</button></div>
+<div id="app" style="display:none">
+<div class="card"><h3>➕ Add Task</h3>
+<input id="title" placeholder="Task title">
+<input id="reward" type="number" placeholder="Coins">
+<input id="link" placeholder="Link (optional)">
+<button onclick="addTask()">Add Task</button></div>
+<div class="card"><h3>📋 Tasks</h3><div id="tasks"></div></div>
+<div class="card"><h3>💸 Withdrawals</h3><div id="wds"></div></div>
+<div class="card"><h3>👥 Users</h3><div id="users"></div></div>
+<button onclick="auth.signOut()">Logout</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAimLOvtTsVfL6En8-RL0uLjODM2jpuvTc",authDomain:"taskpaisa-922b0.firebaseapp.com",projectId:"taskpaisa-922b0",storageBucket:"taskpaisa-922b0.firebasestorage.app",messagingSenderId:"708506833477",appId:"1:708506833477:web:833a38f17aab895d27092c"});
+const auth=firebase.auth(),db=firebase.firestore();
+function login(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message))}
+const loginDiv=document.getElementById('login');
+auth.onAuthStateChanged(u=>{
+ loginDiv.style.display=u?'none':'block';app.style.display=u?'block':'none';
+ if(u)load();
+});
+async function addTask(){
+ if(!title.value||!reward.value)return alert('Title aru coins diya');
+ await db.collection('tasks').add({title:title.value,reward:+reward.value,link:link.value,active:true});
+ title.value=reward.value=link.value='';alert('Task add hol');load();
+}
+async function delTask(id){if(confirm('Delete koriba?')){await db.collection('tasks').doc(id).delete();load()}}
+async function setStatus(id,s){await db.collection('withdrawals').doc(id).update({status:s});load()}
+async function load(){
+ let t=await db.collection('tasks').get();
+ tasks.innerHTML=t.docs.map(d=>{let x=d.data();return `<p><b>${x.title}</b> - ${x.reward} coins</p><button class="del" onclick="delTask('${d.id}')">Delete</button>`}).join('')||'<p>No tasks</p>';
+ let w=await db.collection('withdrawals').get();
+ wds.innerHTML=w.docs.map(d=>{let x=d.data();return `<p><b>${x.amount} coins</b><br>${x.email}<br>UPI: ${x.upi}<br>Status: ${x.status}</p><button onclick="setStatus('${d.id}','paid')">Paid</button><button class="rej" onclick="setStatus('${d.id}','rejected')">Reject</button>`}).join('')||'<p>No withdrawals</p>';
+ let u=await db.collection('users').get();
+ users.innerHTML=u.docs.map(d=>{let x=d.data();return `<p><b>${x.name||''}</b> - ${x.balance||0} coins<br>${x.email||''}</p>`}).join('')||'<p>No users</p>';
+}
+</script></body></html>
